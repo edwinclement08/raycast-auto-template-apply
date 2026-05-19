@@ -517,8 +517,8 @@
                 This extension reads the current clipboard text, applies a
                 user-configured string template, and copies the transformed text
                 back to the clipboard. It can also auto-apply the first template
-                whose matcher accepts the clipboard content when the command
-                opens.
+                whose matcher accepts the processed clipboard content when the
+                command opens.
               </p>
               <p>
                 The command is a Raycast <code>view</code> command named
@@ -558,7 +558,7 @@
           <div>
             <span class="badge">support-path config</span>
             <span class="badge">multiple templates</span>
-            <span class="badge">{{clipboard}} token</span>
+            <span class="badge">{{clipboard}} + {{processed}} tokens</span>
             <span class="badge">optional trim</span>
             <span class="badge">manual apply action</span>
             <span class="badge">auto first match</span>
@@ -735,7 +735,8 @@
                 <td><code>src/template.ts</code></td>
                 <td>Config types/defaults</td>
                 <td>
-                  Pure string transformation via <code>{{clipboard}}</code>
+                  Pure string transformation via <code>{{clipboard}}</code> and
+                  <code>{{processed}}</code>
                 </td>
               </tr>
               <tr>
@@ -841,7 +842,8 @@
               <strong>5. First complete matching template wins.</strong>
               <code>findMatchingTemplate()</code> skips templates without both
               <code>matcherType</code> and <code>matcher</code>, then evaluates
-              registered matchers in config order.
+              registered matchers against each template's processed value in
+              config order.
             </div>
             <div>
               <strong>6. Matched result is copied.</strong>
@@ -950,8 +952,9 @@
                 <td><code>template</code></td>
                 <td><code>string</code></td>
                 <td>
-                  Template text. <code>{{clipboard}}</code> marks the insertion
-                  point.
+                  Template text. <code>{{clipboard}}</code> inserts the
+                  trim-adjusted clipboard value and <code>{{processed}}</code>
+                  inserts the preprocessed value.
                 </td>
                 <td>Missing or empty values use <code>{{clipboard}}</code>.</td>
               </tr>
@@ -998,21 +1001,21 @@
               <h3>Preprocess</h3>
               <p>
                 If <code>preprocess</code> is set, its pipeline transforms the
-                trimmed input before matcher checks and template replacement.
+                trimmed input. Matchers receive this processed value.
               </p>
             </div>
             <div class="card">
-              <h3>Token Present</h3>
+              <h3>Tokens Present</h3>
               <p>
-                If the template includes <code>{{clipboard}}</code>, all
-                occurrences are replaced with the processed clipboard text using
-                <code>replaceAll</code>.
+                <code>{{clipboard}}</code> is replaced with the trim-adjusted
+                clipboard value. <code>{{processed}}</code> is replaced with the
+                preprocessed value.
               </p>
             </div>
             <div class="card">
               <h3>No Token</h3>
               <p>
-                If the token is absent, the processed clipboard text is
+                If both tokens are absent, the processed clipboard text is
                 appended:
                 <code>template + input</code>.
               </p>
@@ -1110,7 +1113,7 @@ const MATCHERS: Record&lt;string, TemplateMatcher&gt; = {
               <div class="flow-step">
                 <strong>Evaluate</strong>
                 <span>
-                  Calls <code>matcher.matches(input, matcher)</code>.
+                  Calls <code>matcher.matches(processed, matcher)</code>.
                 </span>
               </div>
               <div class="flow-step">
@@ -1318,6 +1321,19 @@ const MATCHERS: Record&lt;string, TemplateMatcher&gt; = {
                 </td>
               </tr>
               <tr>
+                <td><code>{{clipboard}}</code> with preprocess</td>
+                <td>
+                  Inserts the trim-adjusted original clipboard text, not the
+                  extracted value.
+                </td>
+              </tr>
+              <tr>
+                <td><code>{{processed}}</code> with preprocess</td>
+                <td>
+                  Inserts the extracted/preprocessed value used for matching.
+                </td>
+              </tr>
+              <tr>
                 <td><code>trimClipboardText: false</code></td>
                 <td>Leading and trailing whitespace are preserved.</td>
               </tr>
@@ -1339,7 +1355,7 @@ const MATCHERS: Record&lt;string, TemplateMatcher&gt; = {
                 <td><code>JSON(.access_token)</code> preprocess</td>
                 <td>
                   JSON clipboard input is reduced to the access token before JWT
-                  matching and template replacement.
+                  matching; templates insert it with <code>{{processed}}</code>.
                 </td>
               </tr>
               <tr>

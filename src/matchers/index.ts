@@ -1,5 +1,5 @@
 import type { TemplateOption } from "../config";
-import { resolveTemplateInput } from "../template";
+import { resolveTemplateInputContext, type TemplateInput } from "../template";
 import { JWTMatcher } from "./JWTMatcher";
 import type { TemplateMatcher } from "./types";
 
@@ -9,7 +9,7 @@ const MATCHERS: Record<string, TemplateMatcher> = {
 
 export interface MatchingTemplateResult {
   templateOption: TemplateOption;
-  input: string;
+  input: TemplateInput;
 }
 
 export async function findMatchingTemplate(
@@ -33,10 +33,10 @@ export async function findMatchingTemplate(
       continue;
     }
 
-    let templateInput: string;
+    let templateInput: TemplateInput;
 
     try {
-      templateInput = await resolveTemplateInput(input, templateOption);
+      templateInput = await resolveTemplateInputContext(input, templateOption);
     } catch (error) {
       console.log(
         `[auto-template-apply] Template ${index + 1} preprocess failed; skipping: ${error instanceof Error ? error.message : String(error)}`,
@@ -44,7 +44,10 @@ export async function findMatchingTemplate(
       continue;
     }
 
-    const matched = matcher.matches(templateInput, templateOption.matcher);
+    const matched = matcher.matches(
+      templateInput.processed,
+      templateOption.matcher,
+    );
 
     console.log(
       `[auto-template-apply] Template ${index + 1} ${matched ? "matched" : "did not match"} with ${templateOption.matcherType} matcher "${templateOption.matcher}"`,

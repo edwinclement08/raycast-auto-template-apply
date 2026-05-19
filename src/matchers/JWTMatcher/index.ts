@@ -23,11 +23,14 @@ export const JWTMatcher: TemplateMatcher = {
 };
 
 function decodeJwtClaims(input: string) {
-  const parts = input.trim().split(".");
+  const trimmed = input.trim();
 
-  if (parts.length !== 3 || !parts[1]) {
+  // JWT is exactly 3 parts separated by dots, containing only base64url characters
+  if (!/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]*$/.test(trimmed)) {
     return;
   }
+
+  const parts = trimmed.split(".");
 
   try {
     const payload = JSON.parse(decodeBase64Url(parts[1])) as unknown;

@@ -1,7 +1,7 @@
 import { Clipboard, showHUD, showToast, Toast } from "@raycast/api";
 import type { Config, TemplateOption } from "../config";
 import { findMatchingTemplate } from "../matchers";
-import { applyTemplateToText, resolveTemplateInput } from "../template";
+import { applyTemplateToText, resolveTemplateInputContext } from "../template";
 
 export async function applyTemplateFromClipboard(
   templateOption: TemplateOption,
@@ -17,7 +17,10 @@ export async function applyTemplateFromClipboard(
       return;
     }
 
-    const input = await resolveTemplateInput(clipboardText, templateOption);
+    const input = await resolveTemplateInputContext(
+      clipboardText,
+      templateOption,
+    );
     const result = applyTemplateToText(input, templateOption);
 
     await Clipboard.copy(result);

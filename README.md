@@ -6,7 +6,7 @@ A Raycast extension that applies a reusable template to clipboard text and copie
 
 - Creates a `config.json` file in Raycast's default extension support directory on first launch.
 - Applies one of multiple configurable text templates from that config file.
-- Uses `{{clipboard}}` as the insertion token for clipboard text.
+- Uses `{{clipboard}}` for clipboard text and `{{processed}}` for preprocessed text.
 - Optionally trims clipboard text before applying the template.
 - Optionally preprocesses clipboard text before matching and template application.
 - Can automatically apply the first matching template when the clipboard matches a configured matcher.
@@ -61,7 +61,7 @@ Preprocess example:
 {
   "templates": [
     {
-      "template": "https://venture-catalysts.fireai.in/api/auth/sso/login?token={{clipboard}}",
+      "template": "https://venture-catalysts.fireai.in/api/auth/sso/login?token={{processed}}",
       "trimClipboardText": true,
       "preprocess": "JSON(.access_token)",
       "matcherType": "JWTMatcher",
@@ -71,7 +71,7 @@ Preprocess example:
 }
 ```
 
-`preprocess` runs after optional trimming and before matching/template replacement. `JSON(...)` uses the system `jq` executable, so `jq` must be installed and available to Raycast. Preprocessors can be chained with `|`, such as `JSON(.access_token) | split(".",1)`. `split` uses a zero-based part index.
+`preprocess` runs after optional trimming and before matching/template replacement. Matchers receive the processed value. In templates, `{{clipboard}}` inserts the trim-adjusted clipboard text and `{{processed}}` inserts the preprocessed value. If neither token is present, the processed value is appended. `JSON(...)` uses the system `jq` executable, so `jq` must be installed and available to Raycast. Preprocessors can be chained with `|`, such as `JSON(.access_token) | split(".",1)`. `split` uses a zero-based part index.
 
 ## Installation
 
