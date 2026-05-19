@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Auto Template Apply - Current State</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f8;
+        --panel: #ffffff;
+        --panel-soft: #f0f4f3;
+        --ink: #17211f;
+        --muted: #5a6763;
+        --line: #d7dfdc;
+        --accent: #176b5b;
+        --accent-strong: #0f5147;
+        --accent-soft: #dcefeb;
+        --warn: #9a5b12;
+        --warn-soft: #fff1d6;
+        --danger: #9d2f31;
+        --danger-soft: #ffe1df;
+        --code: #26312e;
+        --shadow: 0 10px 30px rgba(25, 38, 35, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+
+      header {
+        background: #10211f;
+        color: #f4fbf9;
+        padding: 34px clamp(20px, 5vw, 64px) 28px;
+        border-bottom: 5px solid var(--accent);
+      }
+
+      header h1 {
+        margin: 0 0 8px;
+        font-size: clamp(30px, 5vw, 54px);
+        line-height: 1;
+        letter-spacing: 0;
+      }
+
+      header p {
+        max-width: 980px;
+        margin: 0;
+        color: #c9d8d4;
+        font-size: 17px;
+      }
+
+      main {
+        width: min(1220px, calc(100% - 32px));
+        margin: 22px auto 48px;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .metric {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px;
+        box-shadow: var(--shadow);
+      }
+
+      .metric strong {
+        display: block;
+        color: var(--accent-strong);
+        font-size: 24px;
+        line-height: 1.1;
+      }
+
+      .metric span {
+        display: block;
+        color: var(--muted);
+        margin-top: 4px;
+        font-size: 13px;
+      }
+
+      .tabs {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        overflow: clip;
+      }
+
+      .tab-nav {
+        display: flex;
+        gap: 0;
+        overflow-x: auto;
+        background: #eaf0ee;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .tab-nav button {
+        appearance: none;
+        border: 0;
+        border-right: 1px solid var(--line);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        min-width: max-content;
+        padding: 14px 18px;
+      }
+
+      .tab-nav button[aria-selected="true"] {
+        background: var(--panel);
+        color: var(--accent-strong);
+        box-shadow: inset 0 3px 0 var(--accent);
+      }
+
+      .tab-panel {
+        display: none;
+        padding: clamp(18px, 3vw, 34px);
+      }
+
+      .tab-panel.active {
+        display: block;
+      }
+
+      h2 {
+        margin: 0 0 18px;
+        font-size: 25px;
+        letter-spacing: 0;
+      }
+
+      h3 {
+        margin: 26px 0 10px;
+        font-size: 18px;
+      }
+
+      p {
+        margin: 0 0 13px;
+      }
+
+      .two-col,
+      .three-col {
+        display: grid;
+        gap: 14px;
+      }
+
+      .two-col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .three-col {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .card,
+      .note,
+      .risk {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+        background: var(--panel);
+      }
+
+      .card.soft {
+        background: var(--panel-soft);
+      }
+
+      .note {
+        background: var(--accent-soft);
+        border-color: #b8d8d1;
+      }
+
+      .risk {
+        background: var(--warn-soft);
+        border-color: #efca8e;
+      }
+
+      .danger {
+        background: var(--danger-soft);
+        border-color: #efb1af;
+      }
+
+      code,
+      pre {
+        font-family:
+          "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      }
+
+      code {
+        background: #e8eeee;
+        color: var(--code);
+        border-radius: 5px;
+        padding: 2px 5px;
+      }
+
+      pre {
+        background: #14201d;
+        color: #f1f8f6;
+        border-radius: 8px;
+        margin: 10px 0 0;
+        overflow-x: auto;
+        padding: 14px;
+        font-size: 13px;
+      }
+
+      ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+      }
+
+      li + li {
+        margin-top: 6px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #edf3f1;
+        color: var(--accent-strong);
+      }
+
+      .flow {
+        display: grid;
+        gap: 10px;
+        margin: 14px 0;
+      }
+
+      .flow-row {
+        align-items: stretch;
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .flow-step {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        min-height: 88px;
+        padding: 12px;
+        position: relative;
+      }
+
+      .flow-step::after {
+        content: ">";
+        color: var(--accent);
+        font-weight: 900;
+        position: absolute;
+        right: -10px;
+        top: 35px;
+      }
+
+      .flow-step:last-child::after {
+        content: "";
+      }
+
+      .flow-step strong {
+        display: block;
+        color: var(--accent-strong);
+        margin-bottom: 5px;
+      }
+
+      .flow-step span {
+        color: var(--muted);
+        display: block;
+        font-size: 13px;
+      }
+
+      .tree {
+        background: #f8fbfa;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+      }
+
+      .tree ul {
+        list-style: none;
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .tree > ul {
+        padding-left: 0;
+      }
+
+      .tree li {
+        margin: 6px 0;
+        position: relative;
+      }
+
+      .tree li::before {
+        content: "";
+        border-left: 1px solid #b8c5c1;
+        bottom: -8px;
+        left: -12px;
+        position: absolute;
+        top: -8px;
+      }
+
+      .tree li::after {
+        content: "";
+        border-top: 1px solid #b8c5c1;
+        left: -12px;
+        position: absolute;
+        top: 12px;
+        width: 9px;
+      }
+
+      .tree > ul > li::before,
+      .tree > ul > li::after {
+        display: none;
+      }
+
+      .bar-chart {
+        display: grid;
+        gap: 9px;
+        margin-top: 12px;
+      }
+
+      .bar {
+        align-items: center;
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 210px 1fr 42px;
+      }
+
+      .bar-label {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .bar-track {
+        background: #dde7e4;
+        border-radius: 999px;
+        height: 13px;
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        background: linear-gradient(90deg, #176b5b, #55a58d);
+        height: 100%;
+      }
+
+      .bar-value {
+        color: var(--accent-strong);
+        font-size: 13px;
+        font-weight: 800;
+        text-align: right;
+      }
+
+      .sequence {
+        border-left: 3px solid var(--accent);
+        margin: 12px 0 0 8px;
+        padding-left: 16px;
+      }
+
+      .sequence div {
+        background: #f8fbfa;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        margin-bottom: 10px;
+        padding: 11px 13px;
+      }
+
+      .badge {
+        background: #e8eeee;
+        border-radius: 999px;
+        color: var(--accent-strong);
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 800;
+        margin: 0 5px 6px 0;
+        padding: 4px 9px;
+      }
+
+      .path {
+        color: var(--accent-strong);
+        font-weight: 800;
+      }
+
+      footer {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 14px;
+        text-align: right;
+      }
+
+      @media (max-width: 860px) {
+        .summary-grid,
+        .two-col,
+        .three-col,
+        .flow-row {
+          grid-template-columns: 1fr;
+        }
+
+        .flow-step::after {
+          bottom: -12px;
+          left: 16px;
+          right: auto;
+          top: auto;
+          transform: rotate(90deg);
+        }
+
+        .bar {
+          grid-template-columns: 1fr;
+        }
+
+        .bar-value {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Auto Template Apply</h1>
+      <p>
+        Current architecture and design handoff for the Raycast extension in
+        <strong>/Users/edwin/Documents/coding/raycast-extensions/auto-template-apply</strong>.
+        Generated from the project state on 2026-05-19.
+      </p>
+    </header>
+
+    <main>
+      <section class="summary-grid" aria-label="Project summary">
+        <div class="metric">
+          <strong>1</strong>
+          <span>Raycast command registered in package.json</span>
+        </div>
+        <div class="metric">
+          <strong>7</strong>
+          <span>TypeScript source files under src</span>
+        </div>
+        <div class="metric">
+          <strong>556</strong>
+          <span>Reviewed lines across source, README, and package metadata</span>
+        </div>
+        <div class="metric">
+          <strong>0</strong>
+          <span>Automated tests currently defined</span>
+        </div>
+      </section>
+
+      <section class="tabs">
+        <nav class="tab-nav" aria-label="Current state tabs">
+          <button type="button" aria-selected="true" data-tab="overview">
+            Overview
+          </button>
+          <button type="button" aria-selected="false" data-tab="architecture">
+            Architecture
+          </button>
+          <button type="button" aria-selected="false" data-tab="flows">
+            Runtime Flows
+          </button>
+          <button type="button" aria-selected="false" data-tab="config">
+            Config Contract
+          </button>
+          <button type="button" aria-selected="false" data-tab="matchers">
+            Matchers
+          </button>
+          <button type="button" aria-selected="false" data-tab="ui">
+            Raycast UI
+          </button>
+          <button type="button" aria-selected="false" data-tab="quality">
+            Quality
+          </button>
+          <button type="button" aria-selected="false" data-tab="future">
+            Future Runs
+          </button>
+        </nav>
+
+        <article id="overview" class="tab-panel active">
+          <h2>Project Overview</h2>
+          <div class="two-col">
+            <div class="card">
+              <h3>Purpose</h3>
+              <p>
+                This extension reads the current clipboard text, applies a
+                user-configured string template, and copies the transformed text
+                back to the clipboard. It can also auto-apply the first template
+                whose matcher accepts the clipboard content when the command
+                opens.
+              </p>
+              <p>
+                The command is a Raycast <code>view</code> command named
+                <code>auto-template-apply</code>. The user edits templates in a
+                runtime <code>config.json</code> file under Raycast's
+                <code>environment.supportPath</code>.
+              </p>
+            </div>
+            <div class="card soft">
+              <h3>Source of Truth</h3>
+              <ul>
+                <li>
+                  Command metadata:
+                  <span class="path">package.json</span>
+                </li>
+                <li>
+                  Raycast command UI:
+                  <span class="path">src/auto-template-apply.tsx</span>
+                </li>
+                <li>
+                  Config schema and normalization:
+                  <span class="path">src/config.ts</span>
+                </li>
+                <li>
+                  Clipboard transformation:
+                  <span class="path">src/template.ts</span>
+                </li>
+                <li>
+                  Auto/manual apply orchestration:
+                  <span class="path">src/actions/apply-template.ts</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>Current Feature Set</h3>
+          <div>
+            <span class="badge">support-path config</span>
+            <span class="badge">multiple templates</span>
+            <span class="badge">{{clipboard}} token</span>
+            <span class="badge">optional trim</span>
+            <span class="badge">manual apply action</span>
+            <span class="badge">auto first match</span>
+            <span class="badge">JWT claim matcher</span>
+            <span class="badge">HUD/toast feedback</span>
+          </div>
+
+          <h3>Dependency Footprint</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Current Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Runtime</td>
+                <td><code>@raycast/api ^1.88.4</code></td>
+              </tr>
+              <tr>
+                <td>Development</td>
+                <td>
+                  <code>@raycast/eslint-config</code>,
+                  <code>@types/node</code>, <code>@types/react</code>,
+                  <code>typescript</code>
+                </td>
+              </tr>
+              <tr>
+                <td>Node APIs</td>
+                <td>
+                  Uses <code>node:fs/promises</code>, <code>node:path</code>,
+                  and <code>node:buffer</code>.
+                </td>
+              </tr>
+              <tr>
+                <td>Build scripts</td>
+                <td>
+                  <code>npm run dev</code>, <code>npm run build</code>,
+                  <code>npm run lint</code>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article id="architecture" class="tab-panel">
+          <h2>Architecture</h2>
+          <div class="tree">
+            <ul>
+              <li>
+                auto-template-apply
+                <ul>
+                  <li>
+                    package.json - Raycast command declaration, scripts,
+                    dependencies
+                  </li>
+                  <li>
+                    README.md - user-facing usage and matcher example
+                  </li>
+                  <li>
+                    src
+                    <ul>
+                      <li>
+                        auto-template-apply.tsx - command component, loading
+                        state, config error state, template list UI
+                      </li>
+                      <li>
+                        config.ts - support-path config location, default config,
+                        legacy config normalization
+                      </li>
+                      <li>
+                        template.ts - pure template application helper
+                      </li>
+                      <li>
+                        actions/apply-template.ts - Raycast clipboard, HUD, and
+                        toast side effects
+                      </li>
+                      <li>
+                        matchers/index.ts - matcher registry and first-match
+                        selection
+                      </li>
+                      <li>
+                        matchers/types.ts - TemplateMatcher interface
+                      </li>
+                      <li>
+                        matchers/JWTMatcher/index.ts - JWT payload decode and
+                        claim-path presence matcher
+                      </li>
+                    </ul>
+                  </li>
+                  <li>planning/current_state.html - this handoff artifact</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+
+          <h3>Layer Diagram</h3>
+          <div class="flow">
+            <div class="flow-row">
+              <div class="flow-step">
+                <strong>Raycast Shell</strong>
+                <span>
+                  Loads the <code>auto-template-apply</code> view command from
+                  package metadata.
+                </span>
+              </div>
+              <div class="flow-step">
+                <strong>Command UI</strong>
+                <span>
+                  React component manages setup state and renders the template
+                  list/actions.
+                </span>
+              </div>
+              <div class="flow-step">
+                <strong>Config + Matchers</strong>
+                <span>
+                  Reads normalized config, then selects the first matching
+                  template when possible.
+                </span>
+              </div>
+              <div class="flow-step">
+                <strong>Clipboard Effects</strong>
+                <span>
+                  Applies template text, copies result, and reports HUD/toast
+                  status.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <h3>Module Dependency Map</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Depends On</th>
+                <th>Exports / Responsibility</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>src/auto-template-apply.tsx</code></td>
+                <td>
+                  Raycast UI APIs, React, config helpers, apply-template actions
+                </td>
+                <td>
+                  Default command component and <code>TemplateListItem</code>
+                </td>
+              </tr>
+              <tr>
+                <td><code>src/actions/apply-template.ts</code></td>
+                <td>
+                  Raycast Clipboard/HUD/toast APIs, matcher registry, template
+                  helper
+                </td>
+                <td>
+                  Manual and auto apply functions with Raycast side effects
+                </td>
+              </tr>
+              <tr>
+                <td><code>src/config.ts</code></td>
+                <td>Raycast environment, Node fs/path</td>
+                <td>
+                  Config path constants, default config, create/read/normalize
+                </td>
+              </tr>
+              <tr>
+                <td><code>src/template.ts</code></td>
+                <td>Config types/defaults</td>
+                <td>
+                  Pure string transformation via <code>{{clipboard}}</code>
+                </td>
+              </tr>
+              <tr>
+                <td><code>src/matchers/index.ts</code></td>
+                <td>Config type, JWTMatcher, matcher interface</td>
+                <td>Matcher registry and ordered first-match lookup</td>
+              </tr>
+              <tr>
+                <td><code>src/matchers/JWTMatcher/index.ts</code></td>
+                <td>Node Buffer, matcher interface</td>
+                <td>JWT payload parsing and claim-path presence check</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Relative Module Size</h3>
+          <div class="bar-chart" aria-label="Source file line count chart">
+            <div class="bar">
+              <div class="bar-label">auto-template-apply.tsx</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 100%"></div>
+              </div>
+              <div class="bar-value">145</div>
+            </div>
+            <div class="bar">
+              <div class="bar-label">config.ts</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 73%"></div>
+              </div>
+              <div class="bar-value">106</div>
+            </div>
+            <div class="bar">
+              <div class="bar-label">JWTMatcher/index.ts</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 52%"></div>
+              </div>
+              <div class="bar-value">76</div>
+            </div>
+            <div class="bar">
+              <div class="bar-label">actions/apply-template.ts</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 52%"></div>
+              </div>
+              <div class="bar-value">75</div>
+            </div>
+            <div class="bar">
+              <div class="bar-label">matchers/index.ts</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 26%"></div>
+              </div>
+              <div class="bar-value">38</div>
+            </div>
+            <div class="bar">
+              <div class="bar-label">template.ts</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 13%"></div>
+              </div>
+              <div class="bar-value">19</div>
+            </div>
+            <div class="bar">
+              <div class="bar-label">matchers/types.ts</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 2%"></div>
+              </div>
+              <div class="bar-value">3</div>
+            </div>
+          </div>
+        </article>
+
+        <article id="flows" class="tab-panel">
+          <h2>Runtime Flows</h2>
+
+          <h3>Command Launch and Auto-Apply</h3>
+          <div class="sequence">
+            <div>
+              <strong>1. React mounts command.</strong>
+              <code>useEffect</code> in <code>Command</code> invokes
+              <code>setupConfig()</code> once.
+            </div>
+            <div>
+              <strong>2. Config file is guaranteed.</strong>
+              <code>ensureConfigFile()</code> creates
+              <code>environment.supportPath/config.json</code> with
+              <code>DEFAULT_CONFIG</code> if missing.
+            </div>
+            <div>
+              <strong>3. Config is read and normalized.</strong>
+              <code>readConfig()</code> parses JSON and accepts either the
+              current <code>{ templates: [...] }</code> format or legacy
+              single-template fields.
+            </div>
+            <div>
+              <strong>4. Clipboard is inspected.</strong>
+              <code>applyFirstMatchingTemplateFromClipboard()</code> reads text
+              and exits quietly if there is no text.
+            </div>
+            <div>
+              <strong>5. First complete matching template wins.</strong>
+              <code>findMatchingTemplate()</code> skips templates without both
+              <code>matcherType</code> and <code>matcher</code>, then evaluates
+              registered matchers in config order.
+            </div>
+            <div>
+              <strong>6. Matched result is copied.</strong>
+              The selected template is applied and the result is copied back to
+              the clipboard, followed by a HUD message.
+            </div>
+            <div>
+              <strong>7. List UI becomes visible.</strong>
+              The command stores <code>configCreated</code> and
+              <code>config</code>, then clears loading state.
+            </div>
+          </div>
+
+          <h3>Manual Template Apply</h3>
+          <div class="flow">
+            <div class="flow-row">
+              <div class="flow-step">
+                <strong>User chooses item</strong>
+                <span>Template appears as a <code>List.Item</code>.</span>
+              </div>
+              <div class="flow-step">
+                <strong>Action clicked</strong>
+                <span>
+                  <code>Apply Template to Clipboard</code> calls
+                  <code>applyTemplateFromClipboard()</code>.
+                </span>
+              </div>
+              <div class="flow-step">
+                <strong>Clipboard read</strong>
+                <span>
+                  Empty clipboard triggers failure toast and no write.
+                </span>
+              </div>
+              <div class="flow-step">
+                <strong>Clipboard write</strong>
+                <span>
+                  Template result is copied and completion HUD is shown.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <h3>Error Flow</h3>
+          <div class="note">
+            <p>
+              Setup errors are caught in the command component and rendered as a
+              <code>Detail</code> page titled "Failed to prepare config". The
+              error page exposes an <code>Open Config Folder</code> action.
+              Apply-time errors are caught in the action module, logged with
+              <code>console.error</code>, and shown as failure toasts.
+            </p>
+          </div>
+        </article>
+
+        <article id="config" class="tab-panel">
+          <h2>Config Contract</h2>
+          <div class="two-col">
+            <div class="card">
+              <h3>Runtime Location</h3>
+              <p>
+                The config is deliberately outside this repository:
+                <code>path.join(environment.supportPath, "config.json")</code>.
+                Future code should preserve this support-path contract.
+              </p>
+              <p>
+                The command exposes actions to open the config file, open its
+                folder, and copy the path.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Default Config</h3>
+              <pre>{
+  "templates": [
+    {
+      "template": "{{clipboard}}",
+      "trimClipboardText": true
+    }
+  ]
+}</pre>
+            </div>
+          </div>
+
+          <h3>Schema</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Meaning</th>
+                <th>Normalization</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>templates</code></td>
+                <td><code>TemplateOption[]</code></td>
+                <td>Ordered list of available templates.</td>
+                <td>
+                  Empty arrays fall back to <code>DEFAULT_CONFIG.templates</code>.
+                </td>
+              </tr>
+              <tr>
+                <td><code>template</code></td>
+                <td><code>string</code></td>
+                <td>
+                  Template text. <code>{{clipboard}}</code> marks the insertion
+                  point.
+                </td>
+                <td>Missing or empty values use <code>{{clipboard}}</code>.</td>
+              </tr>
+              <tr>
+                <td><code>trimClipboardText</code></td>
+                <td><code>boolean</code></td>
+                <td>Controls whether clipboard text is trimmed before use.</td>
+                <td>
+                  Missing values use the default value <code>true</code>.
+                </td>
+              </tr>
+              <tr>
+                <td><code>matcherType</code></td>
+                <td><code>string | undefined</code></td>
+                <td>Name of a matcher in the registry.</td>
+                <td>Only copied if non-empty.</td>
+              </tr>
+              <tr>
+                <td><code>matcher</code></td>
+                <td><code>string | undefined</code></td>
+                <td>Matcher-specific expression.</td>
+                <td>Only copied if non-empty.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Template Application Rules</h3>
+          <div class="three-col">
+            <div class="card">
+              <h3>Trim</h3>
+              <p>
+                If <code>trimClipboardText</code> is true, the clipboard input is
+                processed with <code>clipboardText.trim()</code>.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Token Present</h3>
+              <p>
+                If the template includes <code>{{clipboard}}</code>, all
+                occurrences are replaced with the processed clipboard text using
+                <code>replaceAll</code>.
+              </p>
+            </div>
+            <div class="card">
+              <h3>No Token</h3>
+              <p>
+                If the token is absent, the processed clipboard text is appended:
+                <code>template + input</code>.
+              </p>
+            </div>
+          </div>
+
+          <h3>Backward Compatibility</h3>
+          <div class="note">
+            <p>
+              <code>normalizeConfig()</code> still accepts a legacy flat config
+              with top-level <code>template</code> and
+              <code>trimClipboardText</code>. It converts that shape to a
+              single-item <code>templates</code> array in memory, but does not
+              rewrite the file.
+            </p>
+          </div>
+        </article>
+
+        <article id="matchers" class="tab-panel">
+          <h2>Matcher Design</h2>
+          <p>
+            Matchers are pluggable objects implementing
+            <code>TemplateMatcher</code>. The registry currently contains one
+            matcher, <code>JWTMatcher</code>.
+          </p>
+
+          <h3>Registry</h3>
+          <pre>const MATCHERS: Record&lt;string, TemplateMatcher&gt; = {
+  JWTMatcher,
+};</pre>
+
+          <div class="flow">
+            <div class="flow-row">
+              <div class="flow-step">
+                <strong>Template has matcher?</strong>
+                <span>
+                  Requires both <code>matcherType</code> and
+                  <code>matcher</code>.
+                </span>
+              </div>
+              <div class="flow-step">
+                <strong>Matcher registered?</strong>
+                <span>
+                  Looks up <code>MATCHERS[matcherType]</code>. Unknown names are
+                  skipped.
+                </span>
+              </div>
+              <div class="flow-step">
+                <strong>Evaluate</strong>
+                <span>
+                  Calls <code>matcher.matches(input, matcher)</code>.
+                </span>
+              </div>
+              <div class="flow-step">
+                <strong>Return first</strong>
+                <span>
+                  <code>Array.find()</code> preserves config order priority.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <h3>JWTMatcher</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Decode</td>
+                <td>
+                  Trims input, splits by <code>.</code>, requires exactly three
+                  parts, decodes the second part as base64url JSON.
+                </td>
+              </tr>
+              <tr>
+                <td>Validate payload</td>
+                <td>
+                  Payload must parse to a non-array object. Invalid JSON or
+                  non-object payload returns no match.
+                </td>
+              </tr>
+              <tr>
+                <td>Parse matcher</td>
+                <td>
+                  Comma-delimited claim paths are trimmed and empty entries are
+                  removed.
+                </td>
+              </tr>
+              <tr>
+                <td>Match</td>
+                <td>
+                  Every claim path must exist. Dot paths support direct object
+                  nesting, such as <code>user.email</code>.
+                </td>
+              </tr>
+              <tr>
+                <td>Array behavior</td>
+                <td>
+                  Arrays can be terminal values, but array traversal is not
+                  supported for deeper path parts.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Extension Pattern</h3>
+          <div class="note">
+            <p>
+              To add a matcher, create a module that exports a
+              <code>TemplateMatcher</code>, import it in
+              <code>src/matchers/index.ts</code>, and register it in
+              <code>MATCHERS</code>. Update the README and this handoff when the
+              config contract changes.
+            </p>
+          </div>
+        </article>
+
+        <article id="ui" class="tab-panel">
+          <h2>Raycast UI</h2>
+          <div class="two-col">
+            <div class="card">
+              <h3>Loading / Success View</h3>
+              <p>
+                The main view is a <code>List</code> with
+                <code>isLoading</code> bound to setup state and a search bar
+                placeholder of "Search templates".
+              </p>
+              <p>
+                The section title is "Default Config Created" on first launch
+                when the config file was created, otherwise "Configured
+                Templates". The section subtitle is the resolved config path.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Error View</h3>
+              <p>
+                Setup failure renders a <code>Detail</code> view with markdown
+                error content and an action to open the config folder.
+              </p>
+            </div>
+          </div>
+
+          <h3>List Item Rendering</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Element</th>
+                <th>Current Logic</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Title</td>
+                <td>
+                  <code>templateOption.template || "{{clipboard}}"</code>
+                </td>
+              </tr>
+              <tr>
+                <td>Subtitle with matcher</td>
+                <td>
+                  <code>matcherType</code> plus optional
+                  <code>: matcher</code>
+                </td>
+              </tr>
+              <tr>
+                <td>Subtitle without matcher</td>
+                <td>
+                  Shows "Trims clipboard text" or "Keeps whitespace" based on
+                  <code>trimClipboardText</code>.
+                </td>
+              </tr>
+              <tr>
+                <td>Accessory</td>
+                <td>
+                  <code>Template 1</code>, <code>Template 2</code>, etc.
+                </td>
+              </tr>
+              <tr>
+                <td>Item actions</td>
+                <td>
+                  Apply template, open config file, open config folder, copy
+                  config path.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article id="quality" class="tab-panel">
+          <h2>Quality, Validation, and Risks</h2>
+          <div class="two-col">
+            <div class="card">
+              <h3>Available Checks</h3>
+              <ul>
+                <li>
+                  <code>npm run lint</code> runs Raycast ESLint rules with
+                  <code>ray lint</code>.
+                </li>
+                <li>
+                  <code>npm run build</code> builds the extension into
+                  <code>dist</code> with <code>ray build -e dist</code>.
+                </li>
+                <li>
+                  <code>npm run dev</code> starts Raycast development mode for
+                  manual testing.
+                </li>
+              </ul>
+            </div>
+            <div class="risk">
+              <h3>Test Gap</h3>
+              <p>
+                No automated tests are currently defined. The pure pieces that
+                would be easiest to cover are <code>applyTemplateToText()</code>,
+                config normalization, and <code>JWTMatcher.matches()</code>.
+              </p>
+            </div>
+          </div>
+
+          <h3>Manual Test Matrix</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Case</th>
+                <th>Expected Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Missing config file</td>
+                <td>
+                  Support folder and default <code>config.json</code> are
+                  created; list title says "Default Config Created".
+                </td>
+              </tr>
+              <tr>
+                <td>Empty clipboard</td>
+                <td>
+                  Manual apply shows "No text in clipboard"; auto-apply logs and
+                  exits without changing clipboard.
+                </td>
+              </tr>
+              <tr>
+                <td>Default template</td>
+                <td>
+                  Clipboard text is trimmed and copied back unchanged except for
+                  trimming.
+                </td>
+              </tr>
+              <tr>
+                <td>Template without token</td>
+                <td>
+                  Processed clipboard text is appended to the template string.
+                </td>
+              </tr>
+              <tr>
+                <td><code>trimClipboardText: false</code></td>
+                <td>Leading and trailing whitespace are preserved.</td>
+              </tr>
+              <tr>
+                <td>JWT template with matching claims</td>
+                <td>
+                  First matching config entry is applied automatically on command
+                  launch.
+                </td>
+              </tr>
+              <tr>
+                <td>Unknown matcher type</td>
+                <td>
+                  Template is skipped and a console log explains the unknown
+                  matcher type.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Known Constraints</h3>
+          <div class="three-col">
+            <div class="risk">
+              <h3>Config Validation</h3>
+              <p>
+                JSON parse errors surface as setup errors, but there is no
+                detailed schema validation or recovery UI.
+              </p>
+            </div>
+            <div class="risk">
+              <h3>Auto-Apply Timing</h3>
+              <p>
+                Opening the command may immediately mutate the clipboard if a
+                matcher succeeds. This is intended behavior but should remain
+                clear in docs.
+              </p>
+            </div>
+            <div class="risk">
+              <h3>JWT Semantics</h3>
+              <p>
+                JWT signatures are not verified. The matcher only checks payload
+                shape and claim presence.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article id="future" class="tab-panel">
+          <h2>Future Coding Guidance</h2>
+          <div class="note">
+            <p>
+              Keep changes narrow and preserve the runtime config outside the
+              repository. If command metadata or behavior changes, update
+              <code>package.json</code>, the command implementation, README, and
+              this current-state file as appropriate.
+            </p>
+          </div>
+
+          <h3>Likely Change Areas</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Goal</th>
+                <th>Primary Files</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Add a new matcher</td>
+                <td>
+                  <code>src/matchers/*</code>,
+                  <code>src/matchers/index.ts</code>, README
+                </td>
+                <td>
+                  Implement <code>TemplateMatcher</code> and register by name.
+                  Keep config strings stable and documented.
+                </td>
+              </tr>
+              <tr>
+                <td>Change config shape</td>
+                <td><code>src/config.ts</code>, README, this file</td>
+                <td>
+                  Preserve support-path storage and consider migration or
+                  normalization for existing user configs.
+                </td>
+              </tr>
+              <tr>
+                <td>Add validation or diagnostics</td>
+                <td>
+                  <code>src/config.ts</code>,
+                  <code>src/auto-template-apply.tsx</code>
+                </td>
+                <td>
+                  Prefer actionable Raycast UI states over silent failures.
+                </td>
+              </tr>
+              <tr>
+                <td>Improve manual actions</td>
+                <td>
+                  <code>src/auto-template-apply.tsx</code>,
+                  <code>src/actions/apply-template.ts</code>
+                </td>
+                <td>
+                  Keep clipboard side effects centralized in the actions module.
+                </td>
+              </tr>
+              <tr>
+                <td>Add unit tests</td>
+                <td>
+                  Test setup files, <code>src/template.ts</code>,
+                  <code>src/config.ts</code>,
+                  <code>src/matchers/JWTMatcher/index.ts</code>
+                </td>
+                <td>
+                  Start with pure functions before mocking Raycast APIs.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Recommended First Tests</h3>
+          <div class="three-col">
+            <div class="card">
+              <h3>Template Helper</h3>
+              <p>
+                Token replacement, append fallback, multiple token occurrences,
+                trim true/false, empty template fallback.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Config Normalization</h3>
+              <p>
+                Default config, empty templates array, legacy flat config,
+                missing optional matcher fields.
+              </p>
+            </div>
+            <div class="card">
+              <h3>JWT Matcher</h3>
+              <p>
+                Valid claims, nested claims, missing claims, malformed JWT,
+                array traversal boundary.
+              </p>
+            </div>
+          </div>
+
+          <h3>Do Not Break</h3>
+          <div class="danger card">
+            <ul>
+              <li>
+                Do not move <code>config.json</code> into the repository.
+              </li>
+              <li>
+                Do not remove legacy flat config normalization without an
+                explicit migration decision.
+              </li>
+              <li>
+                Do not make auto-apply select every matching template; current
+                behavior is first match by config order.
+              </li>
+              <li>
+                Do not imply JWT validation verifies signatures unless that is
+                actually implemented.
+              </li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <footer>
+        Current-state artifact for future coding runs. Last reviewed:
+        2026-05-19.
+      </footer>
+    </main>
+
+    <script>
+      const buttons = document.querySelectorAll("[data-tab]");
+      const panels = document.querySelectorAll(".tab-panel");
+
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          const target = button.getAttribute("data-tab");
+
+          for (const otherButton of buttons) {
+            otherButton.setAttribute(
+              "aria-selected",
+              String(otherButton === button),
+            );
+          }
+
+          for (const panel of panels) {
+            panel.classList.toggle("active", panel.id === target);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
