@@ -1,97 +1,7 @@
-import {
-  Action,
-  ActionPanel,
-  Clipboard,
-  Detail,
-  environment,
-  Icon,
-  showHUD,
-  showToast,
-  Toast,
-} from "@raycast/api";
+import { Action, ActionPanel, Detail, Icon } from "@raycast/api";
 import { useEffect, useState } from "react";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-
-interface Config {
-  template: string;
-  trimClipboardText: boolean;
-}
-
-const CONFIG_FILE_NAME = "config.json";
-const CONFIG_PATH = path.join(environment.supportPath, CONFIG_FILE_NAME);
-const DEFAULT_CONFIG: Config = {
-  template: "{{clipboard}}",
-  trimClipboardText: true,
-};
-
-async function ensureConfigFile() {
-  await mkdir(environment.supportPath, { recursive: true });
-
-  try {
-    await readFile(CONFIG_PATH, "utf8");
-    return false;
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      await writeFile(
-        CONFIG_PATH,
-        `${JSON.stringify(DEFAULT_CONFIG, null, 2)}\n`,
-        "utf8",
-      );
-      return true;
-    }
-
-    throw error;
-  }
-}
-
-async function readConfig() {
-  await ensureConfigFile();
-
-  const configText = await readFile(CONFIG_PATH, "utf8");
-  const config = JSON.parse(configText) as Partial<Config>;
-
-  return {
-    ...DEFAULT_CONFIG,
-    ...config,
-  };
-}
-
-async function applyTemplate() {
-  const config = await readConfig();
-
-  try {
-    const clipboardText = await Clipboard.readText();
-
-    if (!clipboardText) {
-      await showToast({
-        style: Toast.Style.Failure,
-        title: "No text in clipboard",
-      });
-      return;
-    }
-
-    const input = config.trimClipboardText
-      ? clipboardText.trim()
-      : clipboardText;
-    const template = config.template?.length
-      ? config.template
-      : DEFAULT_CONFIG.template;
-    const result = template.includes("{{clipboard}}")
-      ? template.replaceAll("{{clipboard}}", input)
-      : `${template}${input}`;
-
-    await Clipboard.copy(result);
-    await showHUD("Template applied and copied to clipboard");
-  } catch (error) {
-    console.error(error);
-    await showToast({
-      style: Toast.Style.Failure,
-      title: "Failed to apply template",
-      message: error instanceof Error ? error.message : String(error),
-    });
-  }
-}
+import { applyTemplateFromClipboard } from "./actions/apply-template";
+import { CONFIG_FOLDER_PATH, CONFIG_PATH, ensureConfigFile } from "./config";
 
 export default function Command() {
   const [isLoading, setIsLoading] = useState(true);
@@ -123,7 +33,7 @@ export default function Command() {
           <ActionPanel>
             <Action.Open
               title="Open Config Folder"
-              target={environment.supportPath}
+              target={CONFIG_FOLDER_PATH}
               icon={Icon.Folder}
             />
           </ActionPanel>
@@ -139,22 +49,22 @@ export default function Command() {
         configCreated
           ? "A default config file was created."
           : "Using the existing config file."
-      }`}
+      }\n\nOpen the action panel and choose **Open Config File** to edit it.`}
       actions={
         <ActionPanel>
           <Action
             title="Apply Template to Clipboard"
             icon={Icon.Clipboard}
-            onAction={applyTemplate}
+            onAction={applyTemplateFromClipboard}
           />
-          <Action.OpenWith
-            title="Open Config File in Editor"
-            path={CONFIG_PATH}
+          <Action.Open
+            title="Open Config File"
+            target={CONFIG_PATH}
             icon={Icon.Pencil}
           />
           <Action.Open
             title="Open Config Folder"
-            target={environment.supportPath}
+            target={CONFIG_FOLDER_PATH}
             icon={Icon.Folder}
           />
           <Action.CopyToClipboard
