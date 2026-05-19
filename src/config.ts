@@ -2,9 +2,15 @@ import { environment } from "@raycast/api";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export interface Config {
+export interface TemplateOption {
   template: string;
   trimClipboardText: boolean;
+  matcherType?: string;
+  matcher?: string;
+}
+
+export interface Config {
+  templates: TemplateOption[];
 }
 
 const CONFIG_FILE_NAME = "config.json";
@@ -12,8 +18,12 @@ const CONFIG_FILE_NAME = "config.json";
 export const CONFIG_PATH = path.join(environment.supportPath, CONFIG_FILE_NAME);
 export const CONFIG_FOLDER_PATH = environment.supportPath;
 export const DEFAULT_CONFIG: Config = {
-  template: "{{clipboard}}",
-  trimClipboardText: true,
+  templates: [
+    {
+      template: "{{clipboard}}",
+      trimClipboardText: true,
+    },
+  ],
 };
 
 export async function ensureConfigFile() {
@@ -42,10 +52,53 @@ export async function readConfig() {
   const configText = await readFile(CONFIG_PATH, "utf8");
   const config = JSON.parse(configText) as Partial<Config>;
 
-  return {
-    ...DEFAULT_CONFIG,
-    ...config,
+  return normalizeConfig(config);
+}
+
+function normalizeConfig(config: Partial<Config> & Partial<TemplateOption>) {
+  if (Array.isArray(config.templates)) {
+    return {
+      templates: config.templates.length
+        ? config.templates.map(normalizeTemplateOption)
+        : DEFAULT_CONFIG.templates,
+    };
+  }
+
+  if (typeof config.template === "string") {
+    return {
+      templates: [
+        normalizeTemplateOption({
+          template: config.template,
+          trimClipboardText: config.trimClipboardText,
+        }),
+      ],
+    };
+  }
+
+  return DEFAULT_CONFIG;
+}
+
+function normalizeTemplateOption(
+  templateOption: Partial<TemplateOption>,
+): TemplateOption {
+  const normalizedTemplateOption: TemplateOption = {
+    template: templateOption.template?.length
+      ? templateOption.template
+      : DEFAULT_CONFIG.templates[0].template,
+    trimClipboardText:
+      templateOption.trimClipboardText ??
+      DEFAULT_CONFIG.templates[0].trimClipboardText,
   };
+
+  if (templateOption.matcherType?.length) {
+    normalizedTemplateOption.matcherType = templateOption.matcherType;
+  }
+
+  if (templateOption.matcher?.length) {
+    normalizedTemplateOption.matcher = templateOption.matcher;
+  }
+
+  return normalizedTemplateOption;
 }
 
 function isFileNotFoundError(error: unknown) {

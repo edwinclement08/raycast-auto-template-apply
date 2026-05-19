@@ -5,9 +5,10 @@ A Raycast extension that applies a reusable template to clipboard text and copie
 ## Features
 
 - Creates a `config.json` file in Raycast's default extension support directory on first launch.
-- Applies a configurable text template from that config file.
+- Applies one of multiple configurable text templates from that config file.
 - Uses `{{clipboard}}` as the insertion token for clipboard text.
 - Optionally trims clipboard text before applying the template.
+- Can automatically apply the first matching template when the clipboard matches a configured matcher.
 - Provides actions to apply the template, open the config file in an editor, open the config folder, and copy the config path.
 - Confirms completion with a HUD message.
 
@@ -25,12 +26,33 @@ Default config:
 
 ```json
 {
-  "template": "{{clipboard}}",
-  "trimClipboardText": true
+  "templates": [
+    {
+      "template": "{{clipboard}}",
+      "trimClipboardText": true
+    }
+  ]
 }
 ```
 
-Use the **Open Config File in Editor** action from Raycast to edit it.
+Add more entries to `templates` to create more options. Use the **Open Config File** action from Raycast to edit it.
+
+Matcher example:
+
+```json
+{
+  "templates": [
+    {
+      "template": "JWT: {{clipboard}}",
+      "trimClipboardText": true,
+      "matcherType": "JWTMatcher",
+      "matcher": "sub,user.email"
+    }
+  ]
+}
+```
+
+`JWTMatcher` matches a valid three-part JWT when all comma-delimited claim paths are present. Dot paths are supported for direct object nesting, such as `user.email`; array traversal is not supported. If multiple templates match, the first one in config order is applied.
 
 ## Installation
 
