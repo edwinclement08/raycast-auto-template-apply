@@ -75,6 +75,17 @@ Preprocess example:
 
 ## Installation
 
+### Local install (no dev server required)
+
+1. Ensure you have Raycast installed.
+2. Open your terminal in this project directory.
+3. Install dependencies: `npm install`.
+4. Build the extension: `npm run build`.
+5. In Raycast, open **Settings → Extensions**, click **+**, and select the project folder.
+6. Run **Auto Template Apply** from Raycast.
+
+### Development mode (hot reload)
+
 1. Ensure you have Raycast installed.
 2. Open your terminal in this project directory.
 3. Install dependencies: `npm install`.
