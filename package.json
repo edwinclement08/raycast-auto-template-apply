@@ -1,0 +1,31 @@
+{
+  "name": "auto-template-apply",
+  "title": "Auto Template Apply",
+  "description": "Applies a reusable template to clipboard text.",
+  "icon": "icon.png",
+  "author": "edwin",
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "auto-template-apply",
+      "title": "Auto Template Apply",
+      "description": "Applies the configured template to the current clipboard content and copies it back.",
+      "mode": "view",
+      "icon": "icon.png"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.88.4"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.1.1",
+    "@types/node": "20.8.10",
+    "@types/react": "^19.2.14",
+    "typescript": "^5.4.5"
+  },
+  "scripts": {
+    "dev": "ray develop",
+    "build": "ray build -e dist",
+    "lint": "ray lint"
+  }
+}
