@@ -1,7 +1,7 @@
 import { Clipboard, showHUD, showToast, Toast } from "@raycast/api";
 import type { Config, TemplateOption } from "../config";
 import { findMatchingTemplate } from "../matchers";
-import { applyTemplateToText } from "../template";
+import { applyTemplateToText, resolveTemplateInput } from "../template";
 
 export async function applyTemplateFromClipboard(
   templateOption: TemplateOption,
@@ -17,7 +17,8 @@ export async function applyTemplateFromClipboard(
       return;
     }
 
-    const result = applyTemplateToText(clipboardText, templateOption);
+    const input = await resolveTemplateInput(clipboardText, templateOption);
+    const result = applyTemplateToText(input, templateOption);
 
     await Clipboard.copy(result);
     await showHUD("Template applied and copied to clipboard");
@@ -44,7 +45,7 @@ export async function applyFirstMatchingTemplateFromClipboard(config: Config) {
       `[auto-template-apply] Checking ${config.templates.length} templates for matcher matches`,
     );
 
-    const matchingTemplate = findMatchingTemplate(
+    const matchingTemplate = await findMatchingTemplate(
       clipboardText,
       config.templates,
     );
@@ -55,10 +56,13 @@ export async function applyFirstMatchingTemplateFromClipboard(config: Config) {
     }
 
     console.log(
-      `[auto-template-apply] Automatically applying matched template: ${matchingTemplate.template}`,
+      `[auto-template-apply] Automatically applying matched template: ${matchingTemplate.templateOption.template}`,
     );
 
-    const result = applyTemplateToText(clipboardText, matchingTemplate);
+    const result = applyTemplateToText(
+      matchingTemplate.input,
+      matchingTemplate.templateOption,
+    );
 
     await Clipboard.copy(result);
     await showHUD("Matched template automatically applied");

@@ -33,8 +33,13 @@
         background: var(--bg);
         color: var(--ink);
         font-family:
-          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-          "Segoe UI", sans-serif;
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
         line-height: 1.5;
       }
 
@@ -444,8 +449,9 @@
       <h1>Auto Template Apply</h1>
       <p>
         Current architecture and design handoff for the Raycast extension in
-        <strong>/Users/edwin/Documents/coding/raycast-extensions/auto-template-apply</strong>.
-        Generated from the project state on 2026-05-19.
+        <strong
+          >/Users/edwin/Documents/coding/raycast-extensions/auto-template-apply</strong
+        >. Generated from the project state on 2026-05-19.
       </p>
     </header>
 
@@ -461,7 +467,9 @@
         </div>
         <div class="metric">
           <strong>556</strong>
-          <span>Reviewed lines across source, README, and package metadata</span>
+          <span
+            >Reviewed lines across source, README, and package metadata</span
+          >
         </div>
         <div class="metric">
           <strong>0</strong>
@@ -482,6 +490,9 @@
           </button>
           <button type="button" aria-selected="false" data-tab="config">
             Config Contract
+          </button>
+          <button type="button" aria-selected="false" data-tab="preprocessors">
+            Preprocessors
           </button>
           <button type="button" aria-selected="false" data-tab="matchers">
             Matchers
@@ -571,8 +582,8 @@
               <tr>
                 <td>Development</td>
                 <td>
-                  <code>@raycast/eslint-config</code>,
-                  <code>@types/node</code>, <code>@types/react</code>,
+                  <code>@raycast/eslint-config</code>, <code>@types/node</code>,
+                  <code>@types/react</code>,
                   <code>typescript</code>
                 </td>
               </tr>
@@ -605,9 +616,7 @@
                     package.json - Raycast command declaration, scripts,
                     dependencies
                   </li>
-                  <li>
-                    README.md - user-facing usage and matcher example
-                  </li>
+                  <li>README.md - user-facing usage and matcher example</li>
                   <li>
                     src
                     <ul>
@@ -616,12 +625,10 @@
                         state, config error state, template list UI
                       </li>
                       <li>
-                        config.ts - support-path config location, default config,
-                        legacy config normalization
+                        config.ts - support-path config location, default
+                        config, legacy config normalization
                       </li>
-                      <li>
-                        template.ts - pure template application helper
-                      </li>
+                      <li>template.ts - pure template application helper</li>
                       <li>
                         actions/apply-template.ts - Raycast clipboard, HUD, and
                         toast side effects
@@ -630,12 +637,21 @@
                         matchers/index.ts - matcher registry and first-match
                         selection
                       </li>
-                      <li>
-                        matchers/types.ts - TemplateMatcher interface
-                      </li>
+                      <li>matchers/types.ts - TemplateMatcher interface</li>
                       <li>
                         matchers/JWTMatcher/index.ts - JWT payload decode and
                         claim-path presence matcher
+                      </li>
+                      <li>
+                        preprocessors/index.ts - preprocessor registry and
+                        pipeline parser
+                      </li>
+                      <li>
+                        preprocessors/JSON/index.ts - jq-backed JSON extraction
+                      </li>
+                      <li>
+                        preprocessors/split/index.ts - split-and-pick string
+                        processor
                       </li>
                     </ul>
                   </li>
@@ -731,6 +747,11 @@
                 <td><code>src/matchers/JWTMatcher/index.ts</code></td>
                 <td>Node Buffer, matcher interface</td>
                 <td>JWT payload parsing and claim-path presence check</td>
+              </tr>
+              <tr>
+                <td><code>src/preprocessors/index.ts</code></td>
+                <td>Preprocessor modules</td>
+                <td>Pipeline parsing and ordered preprocessor execution</td>
               </tr>
             </tbody>
           </table>
@@ -892,14 +913,16 @@
             </div>
             <div class="card">
               <h3>Default Config</h3>
-              <pre>{
+              <pre>
+{
   "templates": [
     {
       "template": "{{clipboard}}",
       "trimClipboardText": true
     }
   ]
-}</pre>
+}</pre
+              >
             </div>
           </div>
 
@@ -919,7 +942,8 @@
                 <td><code>TemplateOption[]</code></td>
                 <td>Ordered list of available templates.</td>
                 <td>
-                  Empty arrays fall back to <code>DEFAULT_CONFIG.templates</code>.
+                  Empty arrays fall back to
+                  <code>DEFAULT_CONFIG.templates</code>.
                 </td>
               </tr>
               <tr>
@@ -935,9 +959,16 @@
                 <td><code>trimClipboardText</code></td>
                 <td><code>boolean</code></td>
                 <td>Controls whether clipboard text is trimmed before use.</td>
+                <td>Missing values use the default value <code>true</code>.</td>
+              </tr>
+              <tr>
+                <td><code>preprocess</code></td>
+                <td><code>string | undefined</code></td>
                 <td>
-                  Missing values use the default value <code>true</code>.
+                  Optional pipeline applied after trimming and before matching
+                  or template replacement.
                 </td>
+                <td>Only copied if non-empty.</td>
               </tr>
               <tr>
                 <td><code>matcherType</code></td>
@@ -959,8 +990,15 @@
             <div class="card">
               <h3>Trim</h3>
               <p>
-                If <code>trimClipboardText</code> is true, the clipboard input is
-                processed with <code>clipboardText.trim()</code>.
+                If <code>trimClipboardText</code> is true, the clipboard input
+                is processed with <code>clipboardText.trim()</code>.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Preprocess</h3>
+              <p>
+                If <code>preprocess</code> is set, its pipeline transforms the
+                trimmed input before matcher checks and template replacement.
               </p>
             </div>
             <div class="card">
@@ -974,7 +1012,8 @@
             <div class="card">
               <h3>No Token</h3>
               <p>
-                If the token is absent, the processed clipboard text is appended:
+                If the token is absent, the processed clipboard text is
+                appended:
                 <code>template + input</code>.
               </p>
             </div>
@@ -992,6 +1031,51 @@
           </div>
         </article>
 
+        <article id="preprocessors" class="tab-panel">
+          <h2>Preprocessor Design</h2>
+          <p>
+            Preprocessors are pluggable objects under
+            <code>src/preprocessors</code>. The registry supports
+            <code>JSON(...)</code> and <code>split(...)</code>, chained with a
+            top-level pipe character.
+          </p>
+
+          <h3>Supported Processors</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Processor</th>
+                <th>Behavior</th>
+                <th>Failure</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>JSON(.access_token)</code></td>
+                <td>
+                  Runs <code>jq -r .access_token</code> with the current input
+                  on stdin.
+                </td>
+                <td>
+                  Missing <code>jq</code>, invalid JSON, null, or empty output
+                  fails preprocessing.
+                </td>
+              </tr>
+              <tr>
+                <td><code>split(".",1)</code></td>
+                <td>
+                  Splits the current string and returns the zero-based part at
+                  index <code>1</code>.
+                </td>
+                <td>
+                  Missing arguments, invalid index, or absent part fails
+                  preprocessing.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
         <article id="matchers" class="tab-panel">
           <h2>Matcher Design</h2>
           <p>
@@ -1001,9 +1085,11 @@
           </p>
 
           <h3>Registry</h3>
-          <pre>const MATCHERS: Record&lt;string, TemplateMatcher&gt; = {
+          <pre>
+const MATCHERS: Record&lt;string, TemplateMatcher&gt; = {
   JWTMatcher,
-};</pre>
+};</pre
+          >
 
           <div class="flow">
             <div class="flow-row">
@@ -1030,7 +1116,7 @@
               <div class="flow-step">
                 <strong>Return first</strong>
                 <span>
-                  <code>Array.find()</code> preserves config order priority.
+                  Ordered iteration preserves config order priority.
                 </span>
               </div>
             </div>
@@ -1151,9 +1237,7 @@
               </tr>
               <tr>
                 <td>Accessory</td>
-                <td>
-                  <code>Template 1</code>, <code>Template 2</code>, etc.
-                </td>
+                <td><code>Template 1</code>, <code>Template 2</code>, etc.</td>
               </tr>
               <tr>
                 <td>Item actions</td>
@@ -1190,8 +1274,9 @@
               <h3>Test Gap</h3>
               <p>
                 No automated tests are currently defined. The pure pieces that
-                would be easiest to cover are <code>applyTemplateToText()</code>,
-                config normalization, and <code>JWTMatcher.matches()</code>.
+                would be easiest to cover are
+                <code>applyTemplateToText()</code>, config normalization, and
+                <code>JWTMatcher.matches()</code>.
               </p>
             </div>
           </div>
@@ -1239,8 +1324,8 @@
               <tr>
                 <td>JWT template with matching claims</td>
                 <td>
-                  First matching config entry is applied automatically on command
-                  launch.
+                  First matching config entry is applied automatically on
+                  command launch.
                 </td>
               </tr>
               <tr>
@@ -1248,6 +1333,20 @@
                 <td>
                   Template is skipped and a console log explains the unknown
                   matcher type.
+                </td>
+              </tr>
+              <tr>
+                <td><code>JSON(.access_token)</code> preprocess</td>
+                <td>
+                  JSON clipboard input is reduced to the access token before JWT
+                  matching and template replacement.
+                </td>
+              </tr>
+              <tr>
+                <td>Preprocess failure</td>
+                <td>
+                  Auto-apply skips the template; manual apply shows a failure
+                  toast.
                 </td>
               </tr>
             </tbody>
@@ -1313,6 +1412,17 @@
                 </td>
               </tr>
               <tr>
+                <td>Add a new preprocessor</td>
+                <td>
+                  <code>src/preprocessors/*</code>,
+                  <code>src/preprocessors/index.ts</code>, README
+                </td>
+                <td>
+                  Implement <code>TemplatePreprocessor</code> and register by
+                  name.
+                </td>
+              </tr>
+              <tr>
                 <td>Change config shape</td>
                 <td><code>src/config.ts</code>, README, this file</td>
                 <td>
@@ -1347,9 +1457,7 @@
                   <code>src/config.ts</code>,
                   <code>src/matchers/JWTMatcher/index.ts</code>
                 </td>
-                <td>
-                  Start with pure functions before mocking Raycast APIs.
-                </td>
+                <td>Start with pure functions before mocking Raycast APIs.</td>
               </tr>
             </tbody>
           </table>
@@ -1377,14 +1485,19 @@
                 array traversal boundary.
               </p>
             </div>
+            <div class="card">
+              <h3>Preprocessors</h3>
+              <p>
+                JSON extraction, missing jq, chained split, invalid pipeline
+                syntax, and failure handling.
+              </p>
+            </div>
           </div>
 
           <h3>Do Not Break</h3>
           <div class="danger card">
             <ul>
-              <li>
-                Do not move <code>config.json</code> into the repository.
-              </li>
+              <li>Do not move <code>config.json</code> into the repository.</li>
               <li>
                 Do not remove legacy flat config normalization without an
                 explicit migration decision.

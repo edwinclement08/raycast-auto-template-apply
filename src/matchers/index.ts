@@ -1,4 +1,5 @@
 import type { TemplateOption } from "../config";
+import { resolveTemplateInput } from "../template";
 import { JWTMatcher } from "./JWTMatcher";
 import type { TemplateMatcher } from "./types";
 
@@ -6,16 +7,21 @@ const MATCHERS: Record<string, TemplateMatcher> = {
   JWTMatcher,
 };
 
-export function findMatchingTemplate(
+export interface MatchingTemplateResult {
+  templateOption: TemplateOption;
+  input: string;
+}
+
+export async function findMatchingTemplate(
   input: string,
   templates: TemplateOption[],
 ) {
-  return templates.find((templateOption, index) => {
+  for (const [index, templateOption] of templates.entries()) {
     if (!templateOption.matcherType || !templateOption.matcher) {
       console.log(
         `[auto-template-apply] Template ${index + 1} has no complete matcher config; skipping`,
       );
-      return false;
+      continue;
     }
 
     const matcher = MATCHERS[templateOption.matcherType];
@@ -24,15 +30,31 @@ export function findMatchingTemplate(
       console.log(
         `[auto-template-apply] Template ${index + 1} uses unknown matcherType "${templateOption.matcherType}"; skipping`,
       );
-      return false;
+      continue;
     }
 
-    const matched = matcher.matches(input, templateOption.matcher);
+    let templateInput: string;
+
+    try {
+      templateInput = await resolveTemplateInput(input, templateOption);
+    } catch (error) {
+      console.log(
+        `[auto-template-apply] Template ${index + 1} preprocess failed; skipping: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      continue;
+    }
+
+    const matched = matcher.matches(templateInput, templateOption.matcher);
 
     console.log(
       `[auto-template-apply] Template ${index + 1} ${matched ? "matched" : "did not match"} with ${templateOption.matcherType} matcher "${templateOption.matcher}"`,
     );
 
-    return matched;
-  });
+    if (matched) {
+      return {
+        templateOption,
+        input: templateInput,
+      };
+    }
+  }
 }

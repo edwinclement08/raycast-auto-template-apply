@@ -5,6 +5,7 @@ import path from "node:path";
 export interface TemplateOption {
   template: string;
   trimClipboardText: boolean;
+  preprocess?: string;
   matcherType?: string;
   matcher?: string;
 }
@@ -96,6 +97,10 @@ function normalizeTemplateOption(
 
   if (templateOption.matcher?.length) {
     normalizedTemplateOption.matcher = templateOption.matcher;
+  }
+
+  if (templateOption.preprocess?.length) {
+    normalizedTemplateOption.preprocess = templateOption.preprocess;
   }
 
   return normalizedTemplateOption;

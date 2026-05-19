@@ -8,6 +8,7 @@ A Raycast extension that applies a reusable template to clipboard text and copie
 - Applies one of multiple configurable text templates from that config file.
 - Uses `{{clipboard}}` as the insertion token for clipboard text.
 - Optionally trims clipboard text before applying the template.
+- Optionally preprocesses clipboard text before matching and template application.
 - Can automatically apply the first matching template when the clipboard matches a configured matcher.
 - Provides actions to apply the template, open the config file in an editor, open the config folder, and copy the config path.
 - Confirms completion with a HUD message.
@@ -53,6 +54,24 @@ Matcher example:
 ```
 
 `JWTMatcher` matches a valid three-part JWT when all comma-delimited claim paths are present. Dot paths are supported for direct object nesting, such as `user.email`; array traversal is not supported. If multiple templates match, the first one in config order is applied.
+
+Preprocess example:
+
+```json
+{
+  "templates": [
+    {
+      "template": "https://venture-catalysts.fireai.in/api/auth/sso/login?token={{clipboard}}",
+      "trimClipboardText": true,
+      "preprocess": "JSON(.access_token)",
+      "matcherType": "JWTMatcher",
+      "matcher": "email,exp,is_active,metadata,session_id,sub,type,user_id"
+    }
+  ]
+}
+```
+
+`preprocess` runs after optional trimming and before matching/template replacement. `JSON(...)` uses the system `jq` executable, so `jq` must be installed and available to Raycast. Preprocessors can be chained with `|`, such as `JSON(.access_token) | split(".",1)`. `split` uses a zero-based part index.
 
 ## Installation
 

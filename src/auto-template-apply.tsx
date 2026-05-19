@@ -105,17 +105,18 @@ function TemplateListItem({
   templateOption: TemplateOption;
 }) {
   const title = templateOption.template || "{{clipboard}}";
+  const subtitle = templateOption.preprocess
+    ? `Preprocess: ${templateOption.preprocess}`
+    : templateOption.matcherType
+      ? `${templateOption.matcherType}${templateOption.matcher ? `: ${templateOption.matcher}` : ""}`
+      : templateOption.trimClipboardText
+        ? "Trims clipboard text"
+        : "Keeps whitespace";
 
   return (
     <List.Item
       title={title}
-      subtitle={
-        templateOption.matcherType
-          ? `${templateOption.matcherType}${templateOption.matcher ? `: ${templateOption.matcher}` : ""}`
-          : templateOption.trimClipboardText
-            ? "Trims clipboard text"
-            : "Keeps whitespace"
-      }
+      subtitle={subtitle}
       accessories={[{ text: `Template ${index + 1}` }]}
       actions={
         <ActionPanel>
